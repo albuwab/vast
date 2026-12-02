@@ -1,7 +1,7 @@
 
 # VAST - Volatile Automatically Sparse Termination
 
-**A WireGuard endpoint that hides in IPv6 address space.**
+**A WireGuard endpoint that hides in IPv6 address space. (FULL DISCLOSURE Opus 5.5 wrote most of this.)**
 
 Who ever said security through obscurity is no security at all was just not hiding well enough. 
 A normal VPN server sits on one well-known address and port, and anyone can
