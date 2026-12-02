@@ -1,0 +1,15 @@
+FROM alpine:latest
+
+# Install wireguard tools and core network packages
+RUN apk add --no-cache \
+    wireguard-tools \
+    iproute2 \
+    nftables \
+    oathtools 
+
+# Set the working directory for configuration profiles
+WORKDIR /etc/wireguard
+
+# Start the container by bringing up the profile named wg0.conf
+CMD ["sh"]
+

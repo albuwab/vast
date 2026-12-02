@@ -1,0 +1,53 @@
+# Demo topology: one server, two tenants, on an IPv6-only underlay.
+#
+#   vast genconf -out conf -peers alice,bob   # once, from the repo root
+#   docker compose -f deploy/docker-compose.yml up --build
+#
+# VAST_CONFIG_DIR points at the generated configs (default ../conf).
+name: vast
+
+networks:
+  underlay:
+    enable_ipv4: false
+    enable_ipv6: true
+    ipam:
+      config:
+        - subnet: fd00:7a57::/64   # must equal endpoint_prefix in the configs
+
+x-node: &node
+  image: vast:dev
+  pull_policy: never
+  cap_add: [NET_ADMIN]
+  devices: ["/dev/net/tun:/dev/net/tun"]   # for the userspace fallback
+  sysctls:
+    net.ipv6.conf.all.disable_ipv6: "0"
+  volumes:
+    - ${VAST_CONFIG_DIR:-../conf}:/etc/vast:ro
+  restart: unless-stopped
+
+services:
+  server:
+    <<: *node
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["server", "-config", "/etc/vast/server.json"]
+    networks:
+      underlay:
+        ipv6_address: fd00:7a57::10   # static address: gated, never answers WireGuard
+
+  alice:
+    <<: *node
+    command: ["client", "-config", "/etc/vast/alice.json"]
+    depends_on: [server]
+    networks:
+      underlay:
+        ipv6_address: fd00:7a57::20
+
+  bob:
+    <<: *node
+    command: ["client", "-config", "/etc/vast/bob.json"]
+    depends_on: [server]
+    networks:
+      underlay:
+        ipv6_address: fd00:7a57::21

@@ -1,0 +1,29 @@
+# Overlay for the integration tests: two clients that must fail.
+#   mallory - registered WireGuard keys, wrong TOTP secret
+#   eve     - right keys and secret, but dials the server's static address
+services:
+  mallory:
+    image: vast:dev
+    pull_policy: never
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    volumes:
+      - ${VAST_CONFIG_DIR:-../conf}:/etc/vast:ro
+    command: ["client", "-config", "/etc/vast/mallory.json"]
+    depends_on: [server]
+    networks:
+      underlay:
+        ipv6_address: fd00:7a57::66
+
+  eve:
+    image: vast:dev
+    pull_policy: never
+    cap_add: [NET_ADMIN]
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    volumes:
+      - ${VAST_CONFIG_DIR:-../conf}:/etc/vast:ro
+    command: ["client", "-config", "/etc/vast/eve.json"]
+    depends_on: [server]
+    networks:
+      underlay:
+        ipv6_address: fd00:7a57::67

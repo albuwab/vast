@@ -1,0 +1,5 @@
+# Generated keys and secrets
+/conf/
+*.conf
+/prototype/
+/bin/

@@ -1,0 +1,21 @@
+docker network create \
+  --ipv6 \
+  --subnet=2001:db8:2::/64 \
+  --ipv4=false \
+  my_ipv6_network
+
+
+docker run -d \
+  --name wg-vpn-container \
+  --network my_ipv6_network \
+  --cap-add=NET_ADMIN \
+  --device /dev/net/tun:/dev/net/tun \
+  -v $(pwd)/config:/etc/wireguard \
+  alpine-wg-ipv6
+
+prompt:
+Please edit the wg-server-rotate.sh script to include logic that holds an IP address that is in use with the wireguard connection but assigns an aliased IP address that rotates for an additional client creating multi-tenancy for the wireguard service. Each additional user will have their own locked IPv6 address.
+
+Write a bash script running on minimal alpine distribution that uses TOTP method (please use HMAC-SHA-256) to generate a unique IPv6 host address instead of a one time pin. I need a server bash script that rotates the generated IPv6 address every thirty seconds for a wireguard VPN interface and a client bash script that uses the shared secret to connect to the current active IPv6 address. The server should stop rotating IP addresses when it is connected to a client.
+
+Write a bash script running that uses an openssl TOTP method (please use HMAC-SHA-256) to generate a unique IPv6 host address instead of a one time pin. This server script should rotate the generated IPv6 address every thirty seconds for a wireguard VPN interface. The script should support multi-tenancy by locking an IPv6 address that is used by a client with the unique shared key of the TOTP method, and creating a new rotating alias IPv6 address on the interface for additional unique clients to connect (supporting mutli-tenancy)..
